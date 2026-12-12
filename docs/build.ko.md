@@ -43,7 +43,7 @@ CKS 생성에서 Pod CIDR은 게스트 네트워크, Kubernetes Service CIDR 및
 ./scripts/build-template.sh 26.04 ./out/26.04-nvidia nvidia
 ```
 
-GPU 이미지의 패키지 버전과 서명된 커널 모듈 조합은 `locks/nvidia.json`에 고정합니다. Mold에서 GPU 프로파일과 수량을 지정한 컴퓨트 오퍼링 및 NVIDIA 템플릿을 worker 역할에 지정합니다. control·etcd에는 기본 템플릿과 일반 오퍼링을 사용합니다.
+GPU 이미지의 패키지 버전과 서명된 커널 모듈 조합은 `locks/nvidia.json`에 고정합니다. Mold에서 GPU 프로파일과 수량을 지정한 컴퓨트 오퍼링 및 NVIDIA 템플릿을 worker 역할에 지정합니다. 전체 GPU 패스스루에는 MIG 모드가 꺼진 물리 카드를 사용합니다. A100에 MIG 모드만 켜져 있으면 인스턴스가 준비될 때까지 CUDA 장치를 할당할 수 없습니다. control·etcd에는 기본 템플릿과 일반 오퍼링을 사용합니다.
 
 Air Gap 빌드에는 `CKS_GPU_OCI_DIR`로 OCI 아카이브 위치를 전달합니다. 파일 이름과 amd64 manifest digest는 잠금 파일에 기록돼 있습니다. CUDA 검증용 아카이브를 함께 두면 두 이미지를 첫 부팅에서 containerd에 가져옵니다.
 
