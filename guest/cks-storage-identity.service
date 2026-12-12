@@ -1,0 +1,11 @@
+[Unit]
+Description=Generate unique CKS storage initiator identity
+Before=iscsid.service open-iscsi.service kubelet.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cks-storage-identity
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
