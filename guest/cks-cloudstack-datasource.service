@@ -1,0 +1,12 @@
+[Unit]
+Description=Select the CloudStack datasource on Mold KVM
+DefaultDependencies=no
+ConditionPathExists=/sys/class/dmi/id/product_name
+Before=cloud-init-main.service cloud-init-local.service cloud-init-network.service cloud-init.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -ec 'test "$(cat /sys/class/dmi/id/product_name)" = "ABLESTACK CELL Hypervisor" || exit 0; mkdir -p /run/cloud-init; echo "datasource_list: [CloudStack]" > /run/cloud-init/cloud.cfg'
+
+[Install]
+WantedBy=cloud-init.target
