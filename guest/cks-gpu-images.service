@@ -1,0 +1,12 @@
+[Unit]
+Description=Import ABLESTACK CKS GPU OCI images
+Requires=containerd.service
+After=containerd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cks-import-gpu-images
+TimeoutStartSec=10min
+
+[Install]
+WantedBy=multi-user.target

@@ -1,13 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# -ne 2 || ! "$1" =~ ^(24\.04|26\.04)$ ]]; then
-    printf 'Usage: %s <24.04|26.04> <new-output-directory>\n' "$0" >&2
+if [[ $# -lt 2 || $# -gt 3 || ! "$1" =~ ^(24\.04|26\.04)$ ]]; then
+    printf 'Usage: %s <24.04|26.04> <new-output-directory> [base|nvidia]\n' "$0" >&2
     exit 2
 fi
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 release=$1
+profile=${3:-base}
+case "$profile" in
+    base) suffix= ;;
+    nvidia) suffix=-nvidia ;;
+    *) printf 'Unsupported template profile: %s\n' "$profile" >&2; exit 2 ;;
+esac
 output="$(realpath -m "$2")"
 cd "$repo"
 test ! -e "$output"
@@ -23,7 +29,28 @@ base_url="https://cloud-images.ubuntu.com/releases/$series/release-$revision"
 mkdir -p "$base_dir" "$(dirname "$output")"
 stage="$(mktemp -d "$(dirname "$output")/.cks-image.XXXXXXXX")"
 trap 'rm -rf -- "$stage"' EXIT
-mkdir "$stage/keyring" "$stage/artifacts"
+mkdir "$stage/keyring" "$stage/artifacts" "$stage/gpu-assets"
+printf '%s\n' "$profile" > "$stage/gpu-assets/profile"
+if [[ "$profile" == nvidia ]]; then
+    nvidia_lock="$repo/locks/nvidia.json"
+    cp "$nvidia_lock" "$stage/gpu-assets/nvidia.json"
+    if [[ -n "${CKS_GPU_OCI_DIR:-}" ]]; then
+        test -f "$CKS_GPU_OCI_DIR/device-plugin-v0.20.2.oci.tar"
+        for archive in device-plugin-v0.20.2.oci.tar cuda-vectoradd-12.5.0.oci.tar; do
+            source="$CKS_GPU_OCI_DIR/$archive"
+            if [[ ! -f "$source" ]]; then
+                continue
+            fi
+            expected=$(jq -er --arg name "$archive" '.images[$name].manifest' "$nvidia_lock")
+            actual=$(tar -xOf "$source" index.json | jq -er '.manifests | if length == 1 then .[0].digest else error("single-architecture archive required") end')
+            test "$actual" = "$expected"
+            blob_sha=$(tar -xOf "$source" "blobs/sha256/${expected#sha256:}" | sha256sum)
+            test "${blob_sha%% *}" = "${expected#sha256:}"
+            cp "$source" "$stage/gpu-assets/$archive"
+            jq -er --arg name "$archive" '[ $name, .images[$name].repository, .images[$name].tag, .images[$name].manifest ] | @tsv' "$nvidia_lock" >> "$stage/gpu-assets/images.tsv"
+        done
+    fi
+fi
 chmod 700 "$stage/keyring"
 
 download() {
@@ -71,6 +98,7 @@ esac
 ssh-keygen -q -t ed25519 -N '' -f "$stage/build-key"
 packer init builders
 packer build -color=false \
+    -var "profile=$profile" \
     -var "accelerator=$accelerator" \
     -var "base_image=$base_dir/$base_name.$revision" \
     -var "base_sha256=$base_sha256" \
@@ -83,11 +111,11 @@ packer build -color=false \
     -var "runc_version=$(jq -r '.runc_version // empty' "$lock")" \
     builders
 
-image="ablestack-cks-ubuntu-$release-amd64.qcow2"
+image="ablestack-cks-ubuntu-$release-amd64$suffix.qcow2"
 qemu-img check "$stage/image/template.qcow2"
 mv "$stage/image/template.qcow2" "$stage/artifacts/$image"
 mv "$stage/packages.tsv" "$stage/guest-report.txt" "$stage/artifacts/"
-python3 "$repo/scripts/write-metadata.py" "$lock" "$base_url/$base_name" "$stage/artifacts/$image"
+python3 "$repo/scripts/write-metadata.py" "$lock" "$base_url/$base_name" "$stage/artifacts/$image" "$profile" "$stage/gpu-assets"
 (
     cd "$stage/artifacts"
     sha256sum "$image" manifest.json sbom.cdx.json packages.tsv guest-report.txt \

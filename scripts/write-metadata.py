@@ -18,7 +18,8 @@ def write_json(path, value):
 
 
 def main():
-    lock_path, base_url, image_path = sys.argv[1:]
+    lock_path, base_url, image_path = sys.argv[1:4]
+    profile = sys.argv[4] if len(sys.argv) > 4 else "base"
     image = Path(image_path)
     artifacts = image.parent
     lock = json.loads(Path(lock_path).read_text(encoding="utf-8"))
@@ -55,6 +56,7 @@ def main():
         "source_commit": command("git", "rev-parse", "HEAD"),
         "worktree_dirty": bool(command("git", "status", "--porcelain")),
         "image": image.name,
+        "profile": profile,
         "sha256": image_sha256,
         "virtual_size_bytes": info["virtual-size"],
         "installed_kernel_package": installed[expected_kernel],
@@ -67,6 +69,26 @@ def main():
             "forcks": True,
         },
     }
+    if profile == "nvidia":
+        gpu_dir = Path(sys.argv[5])
+        gpu_lock = json.loads((gpu_dir / "nvidia.json").read_text(encoding="utf-8"))
+        driver = gpu_lock["driver"][lock["series"]]
+        toolkit = gpu_lock["toolkit"]["version"]
+        expected = {
+            "nvidia-headless-no-dkms-580-server-open": driver["version"],
+            "nvidia-utils-580-server": driver["version"],
+            f"linux-modules-nvidia-580-server-open-{lock['kernel_abi']}": driver["modules"],
+            "nvidia-container-toolkit": toolkit,
+        }
+        for package, version in expected.items():
+            if installed.get(package) != version:
+                raise ValueError(f"{package} version drifted from lock: {installed.get(package)} != {version}")
+        manifest["nvidia"] = {"driver_packages": expected, "embedded_images": []}
+        image_list = gpu_dir / "images.tsv"
+        if image_list.is_file():
+            for line in image_list.read_text(encoding="utf-8").splitlines():
+                name, _, _, _ = line.split("\t")
+                manifest["nvidia"]["embedded_images"].append(gpu_lock["images"][name])
     write_json(artifacts / "manifest.json", manifest)
     write_json(artifacts / "sbom.cdx.json", {
         "bomFormat": "CycloneDX",
