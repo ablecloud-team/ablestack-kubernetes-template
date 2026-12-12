@@ -29,3 +29,7 @@ Mold에서 QCOW2를 등록할 때 Manifest의 Guest OS 이름, `KVM`, `QCOW2`와
 [구현 이슈 #3](https://github.com/ablecloud-team/ablestack-kubernetes-template/issues/3)
 
 Mold KVM은 VM의 DMI 제품명으로 ABLESTACK CELL Hypervisor를 제공합니다. 템플릿은 cloud-init을 활성화하고 이 제품명이 확인되면 부팅 시 CloudStack 단일 데이터소스를 선택합니다. 로컬 빌드와 시험은 NoCloud 시드를 사용합니다.
+
+### 격리 네트워크의 CKS 생성
+
+CKS 생성에서 Pod CIDR은 게스트 네트워크, Kubernetes Service CIDR 및 Mold 관리망과 겹치지 않게 지정합니다. HA 구성에서는 각 노드가 Mold API와 Kubernetes API의 HA 주소 및 TCP 6443에 도달해야 합니다. 192 Air Gap 검증에는 이 두 내부 경로만 egress로 허용하고 인터넷 경로를 차단했습니다.
