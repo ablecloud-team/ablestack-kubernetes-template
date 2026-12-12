@@ -44,8 +44,31 @@ spec:
           volumeMounts:
             - name: device-plugins
               mountPath: /var/lib/kubelet/device-plugins
+            - name: driver-libraries
+              mountPath: /driver-root/usr/lib/x86_64-linux-gnu
+              readOnly: true
+            - name: driver-libraries
+              mountPath: /driver-root/lib/x86_64-linux-gnu
+              readOnly: true
+            - name: driver-cache
+              mountPath: /driver-root/etc/ld.so.cache
+              readOnly: true
+            - name: cdi-specs
+              mountPath: /var/run/cdi
       volumes:
         - name: device-plugins
           hostPath:
             path: /var/lib/kubelet/device-plugins
             type: Directory
+        - name: driver-libraries
+          hostPath:
+            path: /usr/lib/x86_64-linux-gnu
+            type: Directory
+        - name: driver-cache
+          hostPath:
+            path: /etc/ld.so.cache
+            type: File
+        - name: cdi-specs
+          hostPath:
+            path: /var/run/cdi
+            type: DirectoryOrCreate
