@@ -58,10 +58,8 @@ install -m 0644 "$build_dir/cks.sysctl" /etc/sysctl.d/90-cks.conf
 install -m 0644 "$build_dir/cks.modules" /etc/modules-load.d/90-cks.conf
 install -m 0755 "$build_dir/storage-identity.sh" /usr/local/sbin/cks-storage-identity
 install -m 0644 "$build_dir/cks-storage-identity.service" /etc/systemd/system/cks-storage-identity.service
-for unit in iscsid.service open-iscsi.service; do
-    install -d "/etc/systemd/system/$unit.d"
-    install -m 0644 "$build_dir/storage-identity.conf" "/etc/systemd/system/$unit.d/10-cks-storage-identity.conf"
-done
+# The ABLESTACK CSI node plugin manages iscsid in the host network namespace.
+systemctl mask --now iscsid.socket iscsid.service open-iscsi.service
 
 # The image update cadence is controlled by its locked inputs and rebuilds.
 cat > /etc/apt/apt.conf.d/99-cks-image <<'APT'
