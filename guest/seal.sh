@@ -16,5 +16,8 @@ rm -f /var/lib/systemd/random-seed
 apt-get clean
 rm -rf /var/lib/apt/lists/* /tmp/cks-template
 sync
-fstrim /
+# Some builders expose a disk without discard, even for sparse QCOW2.
+if ! fstrim /; then
+    printf 'Template filesystem discard unavailable. Continuing with the QCOW2 compaction step.\n' >&2
+fi
 systemctl poweroff
