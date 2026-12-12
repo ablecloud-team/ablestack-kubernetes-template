@@ -16,13 +16,15 @@ print(driver["version"])
 print(driver["modules"])
 print(lock["toolkit"]["version"])
 print(lock["toolkit"]["fingerprint"])
+print(driver.get("snapshot", ""))
 PY
 )
-test "${#lock[@]}" -eq 4
+test "${#lock[@]}" -eq 5
 driver_version=${lock[0]}
 modules_version=${lock[1]}
 toolkit_version=${lock[2]}
 fingerprint=${lock[3]}
+driver_snapshot=${lock[4]}
 
 key_dir=$(mktemp -d)
 trap 'rm -rf -- "$key_dir"' EXIT
@@ -41,12 +43,23 @@ URIs: https://nvidia.github.io/libnvidia-container/stable/deb/amd64/
 Suites: /
 Signed-By: /usr/share/keyrings/ablestack-nvidia-toolkit.gpg
 SOURCES
+if [[ -n "$driver_snapshot" ]]; then
+    cat >> "$combined" <<SOURCES
+
+Types: deb
+URIs: https://snapshot.ubuntu.com/ubuntu/$driver_snapshot/
+Suites: $series-updates $series-security
+Components: restricted
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+Check-Valid-Until: no
+SOURCES
+fi
 apt_options=(-o "Dir::Etc::sourcelist=$combined" -o Dir::Etc::sourceparts=- -o DPkg::Lock::Timeout=120)
 apt-get "${apt_options[@]}" update
 apt-get "${apt_options[@]}" install -y --no-install-recommends \
     "linux-modules-nvidia-580-server-open-$kernel_abi=$modules_version" \
     "nvidia-headless-no-dkms-580-server-open=$driver_version" \
-    "nvidia-utils-580-server=$driver_version" \
+    "nvidia-utils-580-server=$driver_version" "nvidia-kernel-common-580-server=$driver_version" \
     "libnvidia-container1=$toolkit_version" "libnvidia-container-tools=$toolkit_version" \
     "nvidia-container-toolkit-base=$toolkit_version" "nvidia-container-toolkit=$toolkit_version"
 test -n "$(modinfo -k "$kernel_abi" -F signer nvidia)"
