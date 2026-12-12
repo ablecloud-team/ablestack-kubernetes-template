@@ -45,6 +45,11 @@ variable "runc_version" {
   default = ""
 }
 
+variable "profile" {
+  type    = string
+  default = "base"
+}
+
 variable "accelerator" {
   type = string
 }
@@ -89,7 +94,7 @@ build {
   sources = ["source.qemu.ubuntu"]
 
   provisioner "shell" {
-    inline = ["cloud-init status --wait", "install -d /tmp/cks-template"]
+    inline = ["cloud-init status --wait", "install -d /tmp/cks-template/gpu-assets"]
   }
 
   provisioner "file" {
@@ -97,9 +102,14 @@ build {
     destination = "/tmp/cks-template"
   }
 
+  provisioner "file" {
+    source      = "${var.build_dir}/gpu-assets/"
+    destination = "/tmp/cks-template/gpu-assets"
+  }
+
   provisioner "shell" {
     inline = [
-      "sudo -n /tmp/cks-template/provision.sh '${var.series}' '${var.apt_snapshot}' '${var.kernel_abi}' '${var.containerd_version}' '${var.runc_version}'"
+      "sudo -n /tmp/cks-template/provision.sh '${var.series}' '${var.apt_snapshot}' '${var.kernel_abi}' '${var.containerd_version}' '${var.runc_version}' '${var.profile}'"
     ]
   }
 

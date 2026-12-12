@@ -1,0 +1,31 @@
+{
+  "driver": {
+    "noble": {
+      "version": "580.178.04-0ubuntu0.24.04.1",
+      "modules": "6.8.0-147.147+1",
+      "snapshot": "20261201T120000Z"
+    },
+    "resolute": {
+      "version": "580.196.07-0ubuntu0.26.04.1",
+      "modules": "7.0.0-44.44+1"
+    }
+  },
+  "toolkit": {
+    "version": "1.20.2-1",
+    "fingerprint": "C95B321B61E88C1809C4F759DDCAE044F796ECB0"
+  },
+  "images": {
+    "device-plugin-v0.20.2.oci.tar": {
+      "source": "nvcr.io/nvidia/k8s-device-plugin@sha256:c62cc3a8b7c35422067b0f8f7e9b04c935245d86edf1e16257951bee79f5a5ca",
+      "manifest": "sha256:c62cc3a8b7c35422067b0f8f7e9b04c935245d86edf1e16257951bee79f5a5ca",
+      "repository": "nvcr.io/nvidia/k8s-device-plugin",
+      "tag": "v0.20.2"
+    },
+    "cuda-vectoradd-12.5.0.oci.tar": {
+      "source": "nvcr.io/nvidia/k8s/cuda-sample@sha256:9855f4c8500addf185360474184b9efdaf4384284779aa9173dcd70164a4ae6f",
+      "manifest": "sha256:0b83d877faccd3492d206bd66bdcf6793a1ff4e6ac9152296af432dd35f8a8f9",
+      "repository": "nvcr.io/nvidia/k8s/cuda-sample",
+      "tag": "vectoradd-cuda12.5.0"
+    }
+  }
+}

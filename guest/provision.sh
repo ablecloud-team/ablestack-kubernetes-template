@@ -6,6 +6,7 @@ snapshot=${2:?Ubuntu APT snapshot}
 kernel_abi=${3:?Kernel ABI}
 containerd_version=${4:-}
 runc_version=${5:-}
+profile=${6:-base}
 build_dir=/tmp/cks-template
 
 # shellcheck source=/dev/null
@@ -71,6 +72,9 @@ APT
 systemctl disable apt-daily.timer apt-daily-upgrade.timer
 systemctl daemon-reload
 systemctl enable containerd.service cks-storage-identity.service cks-cloudstack-datasource.service
+if [[ "$profile" == nvidia ]]; then
+    "$build_dir/install-nvidia.sh" "$series" "$kernel_abi"
+fi
 systemctl restart containerd.service
 
 while read -r module; do modprobe "$module"; done < "$build_dir/cks.modules"
@@ -81,6 +85,11 @@ sysctl -p /etc/sysctl.d/90-cks.conf
     uname -r
     containerd --version
     runc --version
+    if [[ "$profile" == nvidia ]]; then
+        nvidia-ctk --version
+        modinfo -k "$kernel_abi" -F version nvidia
+        modinfo -k "$kernel_abi" -F signer nvidia
+    fi
     grep -E '^[[:space:]]*SystemdCgroup = true$' /etc/containerd/config.toml
     ctr plugins ls | awk '$2 == "cri" && $NF == "ok" { print; found=1 } END { exit !found }'
     lsmod
