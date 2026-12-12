@@ -3,6 +3,9 @@ kind: RuntimeClass
 metadata:
   name: nvidia
 handler: nvidia
+scheduling:
+  nodeSelector:
+    ablestack.io.node-restriction.kubernetes.io/nvidia-worker: "true"
 ---
 apiVersion: apps/v1
 kind: DaemonSet
@@ -19,13 +22,8 @@ spec:
         app: ablestack-nvidia-device-plugin
     spec:
       runtimeClassName: nvidia
-      affinity:
-        nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-              - matchExpressions:
-                  - key: node-role.kubernetes.io/control-plane
-                    operator: DoesNotExist
+      nodeSelector:
+        ablestack.io.node-restriction.kubernetes.io/nvidia-worker: "true"
       containers:
         - name: device-plugin
           image: nvcr.io/nvidia/k8s-device-plugin@sha256:c62cc3a8b7c35422067b0f8f7e9b04c935245d86edf1e16257951bee79f5a5ca
