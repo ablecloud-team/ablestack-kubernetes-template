@@ -1,0 +1,13 @@
+{
+  "release": "24.04",
+  "series": "noble",
+  "architecture": "amd64",
+  "cpu_baseline": "x86-64",
+  "cloud_image_revision": "20261017",
+  "cloud_image_sha256": "04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94",
+  "apt_snapshot": "20261205T120000Z",
+  "kernel_abi": "6.8.0-147-generic",
+  "containerd_version": "2.2.1-0ubuntu1~24.04.4",
+  "runc_version": "1.3.4-0ubuntu1~24.04.1",
+  "kernel_modules_extra": true
+}

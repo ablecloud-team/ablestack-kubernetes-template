@@ -1,0 +1,13 @@
+{
+  "release": "26.04",
+  "series": "resolute",
+  "architecture": "amd64",
+  "cpu_baseline": "x86-64",
+  "cloud_image_revision": "20261129",
+  "cloud_image_sha256": "28e6cfe70a195c262710462f8047639f7948b48adcb4a3f1417fe1a53850ab6d",
+  "apt_snapshot": "20261205T120000Z",
+  "kernel_abi": "7.0.0-44-generic",
+  "containerd_version": "2.2.2-0ubuntu1.2",
+  "runc_version": "1.4.0-0ubuntu1",
+  "kernel_modules_extra": false
+}
