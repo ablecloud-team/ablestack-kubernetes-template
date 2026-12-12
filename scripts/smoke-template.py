@@ -63,6 +63,7 @@ CHECKS = r"""
 set -euo pipefail
 grep -qx 'policy: enabled' /etc/cloud/ds-identify.cfg
 systemctl is-enabled cks-cloudstack-datasource.service
+test "$(systemctl is-enabled iscsid.socket)" = masked
 cloud-init status --wait --long
 test "$(cloud-id)" = nocloud
 grep -qx 'datasource_list: \[CloudStack, NoCloud\]' /etc/cloud/cloud.cfg.d/99-cks-template.cfg

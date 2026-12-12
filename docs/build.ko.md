@@ -34,6 +34,8 @@ Mold KVM은 VM의 DMI 제품명으로 ABLESTACK CELL Hypervisor를 제공합니�
 
 CKS 생성에서 Pod CIDR은 게스트 네트워크, Kubernetes Service CIDR 및 Mold 관리망과 겹치지 않게 지정합니다. HA 구성에서는 각 노드가 Mold API와 Kubernetes API의 HA 주소 및 TCP 6443에 도달해야 합니다. 192 Air Gap 검증에는 이 두 내부 경로만 egress로 허용하고 인터넷 경로를 차단했습니다.
 
+ABLESTACK CSI Node Pod는 호스트 네트워크에서 자체 iSCSI 데몬을 실행합니다. Ubuntu CKS 이미지는 iSCSI 클라이언트 패키지와 커널 모듈을 포함하고, CSI가 제어 소켓을 사용할 수 있도록 호스트 iSCSI 서비스와 소켓을 마스킹합니다.
+
 ### NVIDIA 패스스루 worker
 
 물리 NVIDIA GPU 패스스루 오퍼링에 사용할 worker 이미지는 다음과 같이 빌드합니다. 빌드 머신에서 Canonical 및 NVIDIA 패키지 소스에 연결할 수 있어야 합니다.
