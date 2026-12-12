@@ -52,6 +52,7 @@ touch /etc/sysctl.conf
 install -m 0644 "$build_dir/cloud.cfg" /etc/cloud/cloud.cfg.d/99-cks-template.cfg
 # Mold exposes an ABLESTACK DMI product name. Discover the configured datasources at boot.
 printf '%s\n' 'policy: enabled' > /etc/cloud/ds-identify.cfg
+install -m 0644 "$build_dir/cks-cloudstack-datasource.service" /etc/systemd/system/cks-cloudstack-datasource.service
 install -m 0644 "$build_dir/cks.sysctl" /etc/sysctl.d/90-cks.conf
 install -m 0644 "$build_dir/cks.modules" /etc/modules-load.d/90-cks.conf
 install -m 0755 "$build_dir/storage-identity.sh" /usr/local/sbin/cks-storage-identity
@@ -69,7 +70,7 @@ APT::Periodic::Unattended-Upgrade "0";
 APT
 systemctl disable apt-daily.timer apt-daily-upgrade.timer
 systemctl daemon-reload
-systemctl enable containerd.service cks-storage-identity.service
+systemctl enable containerd.service cks-storage-identity.service cks-cloudstack-datasource.service
 systemctl restart containerd.service
 
 while read -r module; do modprobe "$module"; done < "$build_dir/cks.modules"
