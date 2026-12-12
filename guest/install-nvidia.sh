@@ -55,6 +55,15 @@ Check-Valid-Until: no
 SOURCES
 fi
 apt_options=(-o "Dir::Etc::sourcelist=$combined" -o Dir::Etc::sourceparts=- -o DPkg::Lock::Timeout=120)
+if [[ -n "$driver_snapshot" ]]; then
+    preferences="$build_dir/nvidia-apt.preferences"
+    cat > "$preferences" <<PREFERENCES
+Package: nvidia-*-580-server* libnvidia-*-580-server*
+Pin: version $driver_version
+Pin-Priority: 1001
+PREFERENCES
+    apt_options+=(-o "Dir::Etc::preferences=$preferences")
+fi
 apt-get "${apt_options[@]}" update
 apt-get "${apt_options[@]}" install -y --no-install-recommends \
     "linux-modules-nvidia-580-server-open-$kernel_abi=$modules_version" \
