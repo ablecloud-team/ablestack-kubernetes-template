@@ -83,7 +83,11 @@ def main():
         for package, version in expected.items():
             if installed.get(package) != version:
                 raise ValueError(f"{package} version drifted from lock: {installed.get(package)} != {version}")
-        manifest["nvidia"] = {"driver_packages": expected, "embedded_images": []}
+        manifest["nvidia"] = {
+            "driver_packages": expected,
+            "ubuntu_driver_snapshot": driver.get("snapshot", lock["apt_snapshot"]),
+            "embedded_images": [],
+        }
         image_list = gpu_dir / "images.tsv"
         if image_list.is_file():
             for line in image_list.read_text(encoding="utf-8").splitlines():
