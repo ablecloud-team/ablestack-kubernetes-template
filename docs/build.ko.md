@@ -51,9 +51,10 @@ Air Gap 빌드에는 `CKS_GPU_OCI_DIR`로 OCI 아카이브 위치를 전달합�
 
 ```bash
 CKS_GPU_OCI_DIR=/path/to/oci   ./scripts/build-template.sh 24.04 ./out/24.04-nvidia-airgap nvidia
+kubectl label node <gpu-worker> ablestack.io.node-restriction.kubernetes.io/nvidia-worker=true
 kubectl apply -f manifests/nvidia-device-plugin-airgap.yaml
 kubectl apply -f manifests/cuda-vectoradd-airgap.yaml
 kubectl logs pod/cks-cuda-vectoradd
 ```
 
-이 DaemonSet은 CKS의 모든 worker가 NVIDIA 오퍼링을 사용하는 구성에 적용합니다. GPU device plugin은 `nvidia.com/gpu`를 알리고, CUDA 검증 Pod는 GPU 하나를 요청합니다. node init 시 가져오는 OCI 이미지의 digest는 빌드 매니페스트의 `embedded_images`에서 확인합니다.
+Mold 관리 모드에서는 CKS가 실제 NVIDIA 패스스루 GPU를 받은 호환 worker를 표시하고 플러그인과 RuntimeClass를 적용합니다. 수동으로 관리할 때는 GPU worker에만 위 라벨을 붙인 후 매니페스트를 적용합니다. GPU Operator 또는 GitOps를 사용할 때는 Mold에서 외부 관리를 선택합니다. GPU device plugin은 `nvidia.com/gpu`를 알리고, CUDA 검증 Pod는 GPU 하나를 요청합니다. node init 시 가져오는 OCI 이미지의 digest는 빌드 매니페스트의 `embedded_images`에서 확인합니다.
