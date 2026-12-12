@@ -27,3 +27,5 @@
 Mold에서 QCOW2를 등록할 때 Manifest의 Guest OS 이름, `KVM`, `QCOW2`와 `forcks=true`를 지정한다. CKS 클러스터 생성은 CloudStack datasource에서 공개키와 user data를 받아 `cloud`로 구성한다. Kubernetes 바이너리, CNI 및 CSI는 [기존 ISO 릴리즈](https://github.com/ablecloud-team/ablestack-kubernetes-iso/releases)가 공급한다. Air Gap용 게스트 패키지는 빌드 시 설치하며, 커널 변경은 이미지 재빌드로 배포한다.
 
 [구현 이슈 #3](https://github.com/ablecloud-team/ablestack-kubernetes-template/issues/3)
+
+Mold KVM은 VM의 DMI 제품명으로 ABLESTACK CELL Hypervisor를 제공합니다. 템플릿은 cloud-init을 명시적으로 활성화해 첫 부팅에서 CloudStack 메타데이터를 가져옵니다. 로컬 빌드와 시험은 NoCloud 시드를 사용합니다.

@@ -61,6 +61,7 @@ def guest_ping(socket_path):
 
 CHECKS = r"""
 set -euo pipefail
+grep -qx 'policy: enabled' /etc/cloud/ds-identify.cfg
 cloud-init status --wait --long
 test "$(cloud-id)" = nocloud
 grep -qx 'datasource_list: \[CloudStack, NoCloud\]' /etc/cloud/cloud.cfg.d/99-cks-template.cfg
